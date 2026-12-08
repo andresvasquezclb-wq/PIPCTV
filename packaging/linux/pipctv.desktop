@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PIPCTV
+GenericName=Gráfica informativa para televisión
+Comment=Noticias RSS y salida gráfica transparente para OBS
+Exec=/opt/pipctv/PIPCTV
+Icon=pipctv
+Terminal=false
+Categories=AudioVideo;Video;News;
+StartupNotify=true
