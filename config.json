@@ -1,0 +1,21 @@
+{
+  "feeds": [
+    {
+      "name": "BioBioChile",
+      "category": "Nacional",
+      "url": "http://feeds.feedburner.com/radiobiobio/NNeJ"
+    },
+    {
+      "name": "Cooperativa",
+      "category": "Nacional",
+      "url": "https://www.cooperativa.cl/noticias/site/tax/port/all/rss____1.xml"
+    },
+    {
+      "name": "La Tercera",
+      "category": "Nacional",
+      "url": "https://www.latercera.com/arcio/rss/"
+    }
+  ],
+  "refresh_seconds": 180,
+  "max_items": 30
+}
