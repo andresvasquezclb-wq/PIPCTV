@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TV-CAL Noticias · Salida OBS</title>
+<style>
+*{box-sizing:border-box}
+html,body{position:fixed;inset:0;margin:0;width:100vw;height:100vh;min-width:0;min-height:0;overflow:hidden;background:transparent!important;font-family:Inter,'Segoe UI',Roboto,Arial,sans-serif;color:#fff}
+#stage{position:absolute;inset:0;width:100vw;height:100vh;min-width:0;min-height:0;aspect-ratio:auto;left:0;top:0;transform:none;overflow:hidden;background:transparent;container-type:size}
+#video-safe{position:absolute;left:0;top:0;width:75%;height:75%;overflow:hidden;pointer-events:none;background:transparent}
+/* Oculta el indicador de progreso del reproductor en la zona de video.
+   La línea aparece de forma fija a ~63.8% del alto del lienzo; se cubre
+   con una franja azul marino continua, sin tapar el titular ni el ticker. */
+/* No se dibuja máscara sobre el video: evita líneas o bandas artificiales. */
+
+#sidebar{position:absolute;left:75%;top:0;bottom:5.185%;width:25%;background:#f4f7fb;color:#102744;display:flex;flex-direction:column;overflow:hidden;z-index:5;border-left:1px solid #cbd5e1}
+#regional,#national{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden;contain:layout paint;box-sizing:border-box}
+.head{flex:0 0 4.8cqh;width:100%;background:linear-gradient(90deg,#102f59,#174a78);color:#fff;padding:.9cqh .9cqw;font-weight:850;font-size:clamp(10px,1.05cqw,20px);line-height:1.12;letter-spacing:.03em;text-transform:uppercase;border-bottom:2px solid #e32636;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.item{flex:1 1 0;width:100%;height:auto;padding:.9cqh .95cqw;border-bottom:1px solid #d8e1eb;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(110deg,#fff,#f1f5f9);gap:.45cqh;box-sizing:border-box}
+.item small{display:block;color:#b42332;font-size:clamp(9px,.7cqw,13px);line-height:1.16;font-weight:850;letter-spacing:.02em;text-transform:uppercase;white-space:normal;overflow:hidden;overflow-wrap:anywhere}
+.item strong{font-size:clamp(12px,.98cqw,19px);line-height:1.2;display:block;height:auto;max-height:none;overflow:hidden;color:#102a49;font-weight:780;overflow-wrap:anywhere;word-break:normal}
+.lower{position:absolute;left:0;top:75%;width:75%;height:19.815%;overflow:hidden;background:#fff;color:#102744;display:flex;flex-direction:column;z-index:3;contain:layout paint}
+.tag{display:none;flex:0 0 0;width:0;min-width:0;align-items:center;overflow:hidden;background:#d71920;color:#fff;padding:0 1.15cqw;font-size:clamp(9px,.9cqw,17px);font-weight:900;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+h1{flex:0 0 42%;width:100%;min-width:0;margin:0;background:rgba(7,31,65,.97);color:#fff;padding:.8cqh 1.15cqw;font-size:clamp(12px,1.5cqw,29px);line-height:1.12;font-weight:850;max-height:none;overflow:visible;display:flex;align-items:center;letter-spacing:-.01em;overflow-wrap:anywhere}
+.summary{flex:1 1 auto;width:100%;min-width:0;min-height:0;background:#fff;color:#253b56;padding:.8cqh 1.15cqw;font-size:clamp(8px,.94cqw,18px);line-height:1.2;overflow:visible;display:block;overflow-wrap:break-word}
+.ticker{position:absolute;z-index:20;left:0;right:0;bottom:0;width:100%;height:5.185%;background:#d71920;display:flex;align-items:stretch;overflow:hidden;contain:layout paint}
+.ticklabel{height:100%;flex:0 0 10.68%;width:10.68%;position:relative;z-index:4;background:#092956;color:#fff;padding:0 .9cqw;display:flex;align-items:center;justify-content:center;font-size:clamp(9px,1cqw,19px);font-weight:900;white-space:nowrap}
+.tickviewport{position:relative;flex:1 1 auto;min-width:0;height:100%;overflow:hidden;display:flex;align-items:center}
+#crawl{display:flex;width:max-content;flex:none;font-size:clamp(9px,1cqw,19px);font-weight:750;color:#fff;white-space:nowrap;will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
+.clock{position:absolute;z-index:22;top:1.2%;right:26%;padding:.35cqh .65cqw;border-radius:3px;background:rgba(7,26,56,.58);color:#fff;font-size:clamp(8px,.68cqw,13px);font-weight:650;line-height:1.15;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.85);pointer-events:none}
+</style></head><body> 
+<div id="stage">
+<div id="video-safe" aria-label="Área reservada para video 16:9"></div>
+<aside id="sidebar">
+ <div class="head">REGIÓN DE LOS LAGOS</div><div id="regional"></div>
+ <div class="head">CHILE · NACIONAL</div><div id="national"></div>
+</aside>
+<div class="lower">
+ <div class="tag" id="tag">TV-CAL NOTICIAS</div>
+ <h1 id="headline">TV-CAL Noticias · Información regional y nacional</h1>
+ <div class="summary" id="summary">Información en desarrollo</div>
+</div>
+<div class="ticker"><div class="ticklabel">ACTUALIDAD</div><div class="tickviewport"><div id="crawl"><span class="crawl-copy">TV-CAL NOTICIAS · INFORMACIÓN REGIONAL Y NACIONAL · </span><span class="crawl-copy" aria-hidden="true">TV-CAL NOTICIAS · INFORMACIÓN REGIONAL Y NACIONAL · </span></div></div></div>
+<div class="clock" id="clock" aria-label="Fecha y hora"></div>
+</div>
+<script>
+let all=[],lead=0,leadInitialized=false;
+let crawlX=0,crawlLast=0,crawlDistance=0,crawlSpeed=42,crawlPaused=false;
+function setupCrawl(text){
+ const track=document.getElementById('crawl');
+ const copies=track.querySelectorAll('.crawl-copy');
+ const safe=text||'TV-CAL NOTICIAS · INFORMACIÓN REGIONAL Y NACIONAL · ';
+ copies.forEach(el=>el.textContent=safe+'     ◆     ');
+ // Wait for browser layout before measuring; both copies are equal width.
+ requestAnimationFrame(()=>{
+   crawlDistance=copies[0].getBoundingClientRect().width;
+   if(!crawlDistance) return;
+   if(!track.dataset.running){
+     track.dataset.running='1';
+     requestAnimationFrame(animateCrawl);
+   }
+ });
+}
+function animateCrawl(ts){
+ if(!crawlLast) crawlLast=ts;
+ const dt=Math.min((ts-crawlLast)/1000,0.05);
+ crawlLast=ts;
+ if(!crawlPaused && crawlDistance>0){
+   crawlX-=crawlSpeed*dt;
+   if(-crawlX>=crawlDistance) crawlX+=crawlDistance;
+   document.getElementById('crawl').style.transform=`translate3d(${crawlX}px,0,0)`;
+ }
+ requestAnimationFrame(animateCrawl);
+}
+
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fitText(el, minSize=10){
+ if(!el) return;
+ el.style.fontSize='';
+ let size=parseFloat(getComputedStyle(el).fontSize)||18;
+ const floor=minSize;
+ let guard=0;
+ while((el.scrollHeight>el.clientHeight+1 || el.scrollWidth>el.clientWidth+1) && size>floor && guard++<40){
+   size-=0.5; el.style.fontSize=size+'px';
+ }
+}
+function fitAllText(){
+ document.querySelectorAll('.item strong').forEach(el=>fitText(el,12));
+ document.querySelectorAll('.item small').forEach(el=>fitText(el,9));
+ fitText(document.getElementById('headline'),10);
+ fitText(document.getElementById('summary'),8);
+}
+function categoryLabel(n){
+ return n.display_label || ((/los lagos|regional/i.test(n.category||'')) ? 'REGIÓN DE LOS LAGOS · REGIONAL' : 'CHILE · NACIONAL');
+}
+function titleKey(n){
+ return String(n.title||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+   .toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+}
+function uniqueStories(items){
+ const seen=new Set(), out=[];
+ for(const item of items){
+   const key=titleKey(item);
+   if(!key || seen.has(key)) continue;
+   seen.add(key); out.push(item);
+ }
+ return out;
+}
+function card(n){return `<div class="item"><small>${esc(categoryLabel(n))}</small><strong>${esc(n.title)}</strong></div>`}
+function fillSection(container, items){
+ container.innerHTML='';
+ if(!container.clientHeight) return 0;
+ const candidates=items.slice(0,3);
+ // Try the largest number of equal-height slots first. If any complete headline
+ // cannot fit at a readable size, reduce the number of slots and remeasure.
+ for(let count=candidates.length; count>=1; count--){
+   container.innerHTML='';
+   const selected=candidates.slice(0,count);
+   for(const n of selected){
+     const holder=document.createElement('div');
+     holder.innerHTML=card(n);
+     container.appendChild(holder.firstElementChild);
+   }
+   // Force layout so each card receives its equal share of the section.
+   void container.offsetHeight;
+   const cards=[...container.querySelectorAll('.item')];
+   let fits=true;
+   for(const node of cards){
+     const label=node.querySelector('small');
+     const title=node.querySelector('strong');
+     fitText(label,9);
+     fitText(title,12);
+     if(label.scrollHeight>label.clientHeight+1 || title.scrollHeight>title.clientHeight+1){
+       fits=false;
+       break;
+     }
+   }
+   if(fits) return count;
+ }
+ container.innerHTML='';
+ return 0;
+}
+function renderSidebar(){
+ const current=all.length ? all[lead%all.length] : null;
+ const currentKey=current ? titleKey(current) : '';
+ const side=uniqueStories(all).filter(n=>titleKey(n)!==currentKey);
+ const regional=side.filter(x=>(x.scope||(/los lagos|regional/i.test(x.category||'')?'regional':'national'))==='regional');
+ const other=side.filter(x=>(x.scope||(/los lagos|regional/i.test(x.category||'')?'regional':'national'))!=='regional');
+ const regionalHead=document.querySelector('#sidebar .head');
+ const nationalHead=document.querySelectorAll('#sidebar .head')[1];
+ let firstItems,secondItems;
+ if(regional.length){
+   regionalHead.textContent='REGIÓN DE LOS LAGOS';
+   firstItems=regional;
+   nationalHead.textContent='CHILE E INTERNACIONAL';
+   secondItems=other;
+ }else{
+   // If there are no regional stories, split the general feed into two
+   // consecutive halves so both panels are populated without duplicates.
+   const split=Math.ceil(other.length/2);
+   regionalHead.textContent='MÁS NOTICIAS';
+   firstItems=other.slice(0,split);
+   nationalHead.textContent='CHILE E INTERNACIONAL';
+   secondItems=other.slice(split);
+ }
+ fillSection(document.getElementById('regional'),firstItems);
+ fillSection(document.getElementById('national'),secondItems);
+}
+const tickerViewport=document.querySelector('.tickviewport');
+tickerViewport.addEventListener('mouseenter',()=>crawlPaused=true);
+tickerViewport.addEventListener('mouseleave',()=>crawlPaused=false);
+function roundRobinBySource(items, limit=30){
+ const groups=new Map();
+ for(const item of items){
+   const key=(item.source||'Fuente').trim();
+   if(!groups.has(key)) groups.set(key,[]);
+   groups.get(key).push(item);
+ }
+ const result=[];
+ const queues=[...groups.values()];
+ let progressed=true;
+ while(progressed && result.length<limit){
+   progressed=false;
+   for(const q of queues){
+     if(q.length && result.length<limit){result.push(q.shift());progressed=true;}
+   }
+ }
+ return result;
+}
+function renderLead(){
+ if(!all.length) return;
+ const n=all[lead%all.length];
+ document.getElementById('tag').textContent=categoryLabel(n);
+ document.getElementById('headline').textContent=n.title||'';
+ document.getElementById('summary').textContent=n.summary||'';
+ requestAnimationFrame(()=>{fitAllText();renderSidebar();});
+}
+function showLead(){
+ if(!all.length) return;
+ if(!leadInitialized){lead=0;leadInitialized=true;}
+ else lead=(lead+1)%all.length;
+ renderLead();
+}
+async function load(){
+ try{
+   const r=await fetch('/api/news',{cache:'no-store'});
+   if(!r.ok) throw new Error('HTTP '+r.status);
+   const d=await r.json();
+   const fetched=d.items||[];
+   all=uniqueStories(roundRobinBySource(fetched, fetched.length));
+   if(all.length){
+     if(!leadInitialized){lead=0;leadInitialized=true;}
+     else if(lead>=all.length) lead=0;
+     renderLead();
+     setupCrawl(all.map(x=>x.title).join('   ◆   '));
+   }
+   
+   requestAnimationFrame(fitAllText);
+ }catch(e){
+   
+ }
+}
+function clock(){document.getElementById('clock').textContent=new Date().toLocaleString('es-CL',{dateStyle:'long',timeStyle:'medium'});}
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>requestAnimationFrame(()=>{renderSidebar();fitAllText();}));ro.observe(document.getElementById('stage'));}
+setupCrawl('TV-CAL NOTICIAS · INFORMACIÓN REGIONAL Y NACIONAL');load();setInterval(load,30000);setInterval(showLead,28000);clock();setInterval(clock,1000);
+</script></body></html>
