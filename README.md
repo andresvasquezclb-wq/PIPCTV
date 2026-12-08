@@ -4,6 +4,10 @@
 
 PIPCTV lee fuentes RSS configurables y genera una gráfica de noticias para una emisión televisiva. Su panel de escritorio administra fuentes y actualización; un servidor local publica la salida transparente para OBS.
 
+## Captura del programa
+
+![Panel de control de PIPCTV con fuentes RSS configuradas y la dirección de salida para OBS](assets/PIPCTV-control-panel.png)
+
 ## Linux x86_64
 
 Descarga el paquete `.deb` de la sección **Releases** e instálalo en Debian o Ubuntu:
